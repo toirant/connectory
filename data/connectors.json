@@ -2279,5 +2279,47 @@
    "revokeLabel": "Admin page → Agent tokens (revoking stops its sessions)"
   },
   "lastVerified": "2026-11-20"
+ },
+ {
+  "slug": "xshots",
+  "name": "XShots",
+  "vendor": "SELFARK LTD",
+  "category": "design",
+  "official": true,
+  "summary": "Local stdio MCP server bundled in the XShots macOS app, for listing screenshot templates and device frames and generating app-store screenshot sets.",
+  "description": "XShots is a native macOS 14+ app (Mac App Store) for designing, localizing, previewing and batch-exporting app-store screenshot sets. It bundles a local stdio MCP server: copy the CLI Path from Settings → General → MCP Server and use that path as the executable command in a compatible client. Official docs name a list_templates tool (template names and IDs) and describe listing device frames, generating screenshots from copy and source images, and saving reusable templates; they do not publish the remaining tool names or a full input schema. The Mac App Store listing says generation is limited to 20 screenshots per request. For the Mac App Store sandbox build, send screenshot bytes through the image data input and omit output_directory, because a file path the client can see may not be readable by XShots. No SelfArk account is required. MCP generation, editing and export need an active one-time 3-day trial, a US$0.99 non-renewing 7-day pass, or a US$19.99 Pro Lifetime purchase (US prices; other storefronts may differ), billed through Apple StoreKit. The helper runs locally and does not send content to SelfArk; a connected AI client may. The vendor site lists output presets for iPhone, iPad, Mac, Google Play and Microsoft Store; the App Store description currently mentions iPhone, iPad and Mac. There is no public source repository.",
+  "tools": [
+   "list_templates (named in official support docs; returns template names and IDs)",
+   "List device frames (described in official docs; exact tool name not published)",
+   "Generate screenshots from structured inputs, including image data and optional output_directory (described; exact tool name not published; App Store listing caps this at 20 screenshots per request)",
+   "Create or save reusable templates (App Store listing and vendor compare page; exact tool name not published)"
+  ],
+  "setup": [
+   {
+    "label": "Cursor / generic stdio (derived from the documented local stdio command; XShots does not document Cursor)",
+    "code": "{\n  \"mcpServers\": {\n    \"xshots\": {\n      \"command\": \"<CLI Path copied from XShots Settings → General → MCP Server>\"\n    }\n  }\n}"
+   },
+   {
+    "label": "Claude Code (derived from the documented local stdio command; XShots does not document Claude Code)",
+    "code": "claude mcp add xshots -- \"<CLI Path copied from XShots Settings → General → MCP Server>\""
+   },
+   {
+    "label": "Codex (derived from the documented local stdio command; XShots does not document Codex)",
+    "code": "codex mcp add xshots -- \"<CLI Path copied from XShots Settings → General → MCP Server>\""
+   }
+  ],
+  "prompts": [
+   "List the available XShots portrait iPhone templates and device frames. Help me choose a template for three screenshots, then ask for my source images and headlines. Generate PNG previews and return the images here for review.",
+   "Using the XShots list_templates tool, show the template names and IDs, then generate a small three-screen set I can inspect for text-fit warnings.",
+   "Generate previews from the image data I provide and omit output_directory so the images come back in the response (Mac App Store sandbox)."
+  ],
+  "officialUrl": "https://selfark.com/xshots/support",
+  "sourceUrl": "https://selfark.com/xshots/support",
+  "auth": {
+   "method": "None for MCP itself. Access is the XShots app license via Apple StoreKit: a one-time 3-day trial, a US$0.99 non-renewing 7-day pass, or a US$19.99 Pro Lifetime purchase. MCP generation requires active access.",
+   "scopes": "—",
+   "revokeLabel": "XShots → Settings → Billing → Restore Purchases (Apple Account used for the purchase)"
+  },
+  "lastVerified": "2026-11-21"
  }
 ]
