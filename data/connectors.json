@@ -2321,5 +2321,51 @@
    "revokeLabel": "XShots → Settings → Billing → Restore Purchases (Apple Account used for the purchase)"
   },
   "lastVerified": "2026-11-21"
+ },
+ {
+  "slug": "openany",
+  "name": "OpenAny",
+  "vendor": "Alephant AI LLC",
+  "category": "data",
+  "official": true,
+  "summary": "Hosted Streamable HTTP MCP server for a B2A marketplace of data APIs and AI models: browse the catalog for free, then run paid calls with one OpenAny API key and a prepaid balance.",
+  "description": "OpenAny, operated by Alephant AI LLC, hosts a remote Streamable HTTP MCP server at https://mcp.openany.si/ (the same lite server as https://mcp.openany.si/mcp-lite). The default server exposes four tools. openany_overview, search_apis and get_api are public, keyless catalog reads. run_api executes one selected API, or one chat-completions request to a selected model, and requires Authorization: Bearer <OPENANY_API_KEY>; a missing key is rejected locally and does not reach the gateway. There is no OAuth flow; create and revoke keys in the OpenAny Dashboard. Calls are pay-as-you-go from a prepaid shared balance (card, USDC or x402 top-ups) at each listing's published rate and billing unit; there is no OpenAny subscription. Eligible new accounts can receive $0.50 in signup credits. Once a key is configured, the agent can spend that balance on any catalog API or supported model call, so keep client tool approvals on and set a spending budget before authorizing run_api. A displayed price is not a price lock. After a timeout, execution and charging state may be unknown; do not retry automatically — check usage first. As of 2026-11-22, a live keyless openany_overview returned 4,450 data APIs and 153 models across 54 providers. Older marketing copy (submission, README, and the endpoint's GET docs) still says 3,200+ APIs and 168+ models; 168+ models is currently stale, so use the live counts. The default MCP path supports the published chat-completions input shape only, not every image, video, audio or streaming protocol. A separate advanced endpoint, https://mcp.openany.si/mcp, lists one tool per data API (paginated; first page is 50 tools) and does not include models; some clients do not follow nextCursor, so prefer the lite URL https://mcp.openany.si/. OpenAny is a reseller/aggregator: one key reaches third-party routes (for example DataForSEO, Serper, Tavily, TikHub, Hunter, CoinGecko). Provider terms still apply, and a listing does not grant rights to collect or republish personal data. OpenAny says it does not persist API request or response content, but keeps account, payment and usage metadata; upstream providers have their own retention rules.",
+  "tools": [
+   "openany_overview (read-only, keyless; live catalog counts)",
+   "search_apis (read-only, keyless; keyword search, max 10 per page)",
+   "get_api (read-only, keyless; full schema, examples, live price and api_version)",
+   "run_api (paid; requires API key; runs one API or one chat-completions model call)"
+  ],
+  "setup": [
+   {
+    "label": "Cursor (discovery, no key)",
+    "code": "{\n  \"mcpServers\": {\n    \"openany\": {\n      \"url\": \"https://mcp.openany.si/\"\n    }\n  }\n}"
+   },
+   {
+    "label": "Cursor (optional key for run_api)",
+    "code": "{\n  \"mcpServers\": {\n    \"openany\": {\n      \"url\": \"https://mcp.openany.si/\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${env:OPENANY_API_KEY}\"\n      }\n    }\n  }\n}"
+   },
+   {
+    "label": "Claude Code",
+    "code": "claude mcp add --transport http openany https://mcp.openany.si\n# if OPENANY_API_KEY is set, add:\n#   --header \"Authorization: Bearer $OPENANY_API_KEY\""
+   },
+   {
+    "label": "Codex",
+    "code": "[mcp_servers.openany]\nurl = \"https://mcp.openany.si\"\nbearer_token_env_var = \"OPENANY_API_KEY\"\n\n# CLI alternative:\n# codex mcp add openany --url https://mcp.openany.si --bearer-token-env-var OPENANY_API_KEY"
+   }
+  ],
+  "prompts": [
+   "Call openany_overview and summarize the current API and model counts by category, then ask me what I want to do. Do not run a paid call.",
+   "Search OpenAny for a bitcoin price API, show me the get_api schema and live price, and wait for my approval before run_api.",
+   "Find a FRED series for the latest US CPI, show the current price, and only run it if I confirm a spending limit."
+  ],
+  "officialUrl": "https://openany.si/mcp/",
+  "sourceUrl": "https://github.com/openanysi/openany-mcp",
+  "auth": {
+   "method": "None for discovery. run_api uses an OpenAny API key (Authorization: Bearer) against a prepaid shared balance. No OAuth.",
+   "scopes": "One key authenticates supported account-based API and model calls on the shared balance. No finer MCP scopes are documented.",
+   "revokeLabel": "OpenAny Dashboard → API keys (revoke the key; already submitted requests are separate)"
+  },
+  "lastVerified": "2026-11-22"
  }
 ]
