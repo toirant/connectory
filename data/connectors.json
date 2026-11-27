@@ -2367,5 +2367,70 @@
    "revokeLabel": "OpenAny Dashboard → API keys (revoke the key; already submitted requests are separate)"
   },
   "lastVerified": "2026-11-22"
+ },
+ {
+  "slug": "linger",
+  "name": "Linger",
+  "vendor": "Linger (Lucius Miao)",
+  "category": "design",
+  "official": true,
+  "summary": "Local stdio MCP server bundled in the Linger for Mac app, for browsing and searching a private visual reference library, source links, notes and Project Canvases.",
+  "description": "Linger for Mac (withlinger.com) is a native, local-first visual reference library for Apple Silicon Macs (macOS 14+), created by Lucius Miao. The app bundles a local stdio MCP server at /Applications/Linger.app/Contents/MacOS/linger-service --mcp. There is no remote HTTP MCP endpoint and no public website API. Before connecting a client, install Linger, open it once, and initialize a local library. By default the server exposes 10 read-only tools for library counts, AI status, searching and reading saved references (including source URLs and notes), vocabulary suggestions, and Project Canvases. Adding --allow-write exposes 5 more tools that append versioned machine analysis, save vocabulary suggestions, or claim and finish queued analysis jobs; official docs say those write tools need an active trial or license, and they recommend registering the read-only config first. If Linger is installed outside /Applications or uses a custom library path, copy the exact command and env from Settings → Recall & AI → Model connection → External MCP → Copy MCP Configuration. Optional env vars LINGER_APP_DATA_DIR and LINGER_LIBRARY_ROOT point the server at a disposable test library. Read-only MCP access works during a 7-day no-sign-in trial (optional email sign-in extends it by 23 days, to 30 days total) or with an active license; official docs list one-time Personal (US$39, two Macs) and Lifetime (US$79, four Macs) licenses. The helper runs locally over stdin/stdout; a connected client may still send retrieved notes or image previews to its model. Official docs state this product is unrelated to the AI agent project at heylinger.com and to the Mac App Store keep-awake utility also named Linger. There is no public source repository for the app; MCP tool schemas and client snippets are published in the linger-docs GitHub repository. Connectory has not run the Mac binary; tool names and setup are taken from the official MCP docs (runtime contract verified by the vendor against Linger 0.8.7; the product site currently lists 0.8.12).",
+  "tools": [
+   "get_library_summary",
+   "get_ai_status",
+   "list_inspirations",
+   "get_inspiration",
+   "view_inspiration",
+   "list_vocabulary",
+   "list_boards",
+   "load_board",
+   "get_board_assets",
+   "view_board_reference",
+   "save_analysis (requires --allow-write)",
+   "save_vocabulary (requires --allow-write)",
+   "claim_ai_job (requires --allow-write)",
+   "complete_ai_job (requires --allow-write)",
+   "fail_ai_job (requires --allow-write)"
+  ],
+  "setup": [
+   {
+    "label": "Cursor / generic stdio (read-only, official docs)",
+    "code": "{\n  \"mcpServers\": {\n    \"linger\": {\n      \"command\": \"/Applications/Linger.app/Contents/MacOS/linger-service\",\n      \"args\": [\"--mcp\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Cursor / generic stdio (write tools, official docs)",
+    "code": "{\n  \"mcpServers\": {\n    \"linger\": {\n      \"command\": \"/Applications/Linger.app/Contents/MacOS/linger-service\",\n      \"args\": [\"--mcp\", \"--allow-write\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Claude Code (official docs)",
+    "code": "claude mcp add --transport stdio linger -- /Applications/Linger.app/Contents/MacOS/linger-service --mcp"
+   },
+   {
+    "label": "Codex (official docs)",
+    "code": "codex mcp add linger -- /Applications/Linger.app/Contents/MacOS/linger-service --mcp\ncodex mcp get linger --json"
+   },
+   {
+    "label": "Codex TOML (official docs)",
+    "code": "[mcp_servers.linger]\ncommand = \"/Applications/Linger.app/Contents/MacOS/linger-service\"\nargs = [\"--mcp\"]"
+   },
+   {
+    "label": "Claude Desktop (official docs)",
+    "code": "{\n  \"mcpServers\": {\n    \"linger\": {\n      \"command\": \"/Applications/Linger.app/Contents/MacOS/linger-service\",\n      \"args\": [\"--mcp\"]\n    }\n  }\n}"
+   }
+  ],
+  "prompts": [
+   "Summarize my Linger library and list unanalyzed inspirations I should review first.",
+   "Find references in my Linger library about [subject], then open the most relevant one and show its preview, source URL and my notes.",
+   "List my Project Canvases, load the one about [project], and show the references placed on it."
+  ],
+  "officialUrl": "https://withlinger.com/docs/mcp/",
+  "sourceUrl": "https://withlinger.com/docs/mcp/",
+  "auth": {
+   "method": "None for MCP itself. Access is a local Linger for Mac install (Apple Silicon, macOS 14+) with an initialized library. Read-only tools work during the 7-day no-sign-in trial, the 30-day trial with optional email sign-in, or an active Personal or Lifetime license. The five write and queue tools also need --allow-write and an active trial or license.",
+   "scopes": "Default is 10 read-only tools. --allow-write adds save_analysis, save_vocabulary, claim_ai_job, complete_ai_job and fail_ai_job (append-only machine analysis, vocabulary suggestions and job status; no delete or original-file overwrite).",
+   "revokeLabel": "Remove the linger entry from your client config, or run codex mcp remove linger / claude mcp remove linger, and restart the client. Drop --allow-write to return to read-only."
+  },
+  "lastVerified": "2026-11-27"
  }
 ]
