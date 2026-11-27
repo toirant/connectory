@@ -2427,7 +2427,7 @@
   "officialUrl": "https://withlinger.com/docs/mcp/",
   "sourceUrl": "https://withlinger.com/docs/mcp/",
   "auth": {
-   "method": "None for MCP itself. Access is a local Linger for Mac install (Apple Silicon, macOS 14+) with an initialized library. Read-only tools work during the 7-day no-sign-in trial, the 30-day trial with optional email sign-in, or an active Personal or Lifetime license. The five write and queue tools also need --allow-write and an active trial or license.",
+   "method": "None for MCP itself. Access is a local Linger for Mac install (Apple Silicon, macOS 14+) with an initialized library. Read-only tools work during the 7-day trial (no account required), the 30-day trial with optional email, or an active Personal or Lifetime license. The five write and queue tools also need --allow-write and an active trial or license.",
    "scopes": "Default is 10 read-only tools. --allow-write adds save_analysis, save_vocabulary, claim_ai_job, complete_ai_job and fail_ai_job (append-only machine analysis, vocabulary suggestions and job status; no delete or original-file overwrite).",
    "revokeLabel": "Remove the linger entry from your client config, or run codex mcp remove linger / claude mcp remove linger, and restart the client. Drop --allow-write to return to read-only."
   },
