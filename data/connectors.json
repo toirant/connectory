@@ -44,19 +44,23 @@
   "category": "dev-tools",
   "official": false,
   "summary": "Community GitLab MCP server covering merge requests, pipelines, projects and the GitLab API.",
-  "description": "A widely used community-maintained MCP server for GitLab. It exposes tools for merge requests, diffs, pipelines and jobs, groups, environments and generic GitLab API requests. The original reference GitLab server from the MCP project is archived. Since v2.3.6 every GITLAB_API_URL entry must start with http:// or https://, and a comma in an embedded password must be written as %2C. The README recommends pinning npx to @zereight/mcp-gitlab@2.3.27, or using @latest / a global zereight-mcp-gitlab install. Legacy flags such as GITLAB_READ_ONLY_MODE are deprecated and will be removed in v3.0.0; use --permission-mode instead.",
+  "description": "A widely used community-maintained MCP server for GitLab. It exposes tools for merge requests, diffs, pipelines and jobs, groups, environments and generic GitLab API requests. The original reference GitLab server from the MCP project is archived. Since v3.0.0 the server starts with a lean default of 40 tools (38 in the core toolset, plus discover_tools and help); 291 tools exist in total. Call discover_tools to activate more for this session. Do not set GITLAB_TOOLSETS=all — it loads ~all schemas (~73k tokens). The execute_graphql tool and the rest of the api toolset are opt-in and bypass other tool filters. The README recommends installing the zereight-mcp-gitlab binary (npm or Homebrew), or pinning npx to @zereight/mcp-gitlab@3.0.0; use @latest for the newest release (currently 3.1.0). Every GITLAB_API_URL entry must start with http:// or https://, and a comma in an embedded password must be written as %2C; since v3.0.0 an ambiguous comma list is refused at startup. Legacy flags such as GITLAB_READ_ONLY_MODE, GITLAB_ALLOWED_GROUPS, and the USE_* toolset toggles were removed in v3.0.0 and now stop the server if still set; use GITLAB_PERMISSION_MODE and GITLAB_TOOLSETS instead. v2 security support ends on 2027-02-28 or 90 days after the v3.0 release, whichever is later.",
   "tools": [
+   "discover_tools",
    "get_merge_request",
    "list_merge_request_changed_files",
    "get_merge_request_file_diff",
-   "cancel_pipeline",
-   "validate_ci_lint",
-   "execute_graphql"
+   "get_file_contents",
+   "whoami"
   ],
   "setup": [
    {
     "label": "Run with npx (README's pinned stable release)",
-    "code": "{\n  \"mcpServers\": {\n    \"gitlab\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@zereight/mcp-gitlab@2.3.27\"],\n      \"env\": {\n        \"GITLAB_PERSONAL_ACCESS_TOKEN\": \"<your token>\",\n        \"GITLAB_API_URL\": \"https://gitlab.com/api/v4\"\n      }\n    }\n  }\n}"
+    "code": "{\n  \"mcpServers\": {\n    \"gitlab\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@zereight/mcp-gitlab@3.0.0\"],\n      \"env\": {\n        \"GITLAB_PERSONAL_ACCESS_TOKEN\": \"<your token>\",\n        \"GITLAB_API_URL\": \"https://gitlab.com/api/v4\"\n      }\n    }\n  }\n}"
+   },
+   {
+    "label": "Global binary (README's primary install)",
+    "code": "{\n  \"mcpServers\": {\n    \"gitlab\": {\n      \"command\": \"zereight-mcp-gitlab\",\n      \"env\": {\n        \"GITLAB_PERSONAL_ACCESS_TOKEN\": \"<your token>\",\n        \"GITLAB_API_URL\": \"https://gitlab.com/api/v4\"\n      }\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -67,10 +71,12 @@
   "officialUrl": "https://github.com/zereight/gitlab-mcp",
   "sourceUrl": "https://github.com/zereight/gitlab-mcp",
   "auth": {
-   "method": "Personal Access Token (or OAuth)",
-   "scopes": "OAuth: api or read_api. Local OAuth (GITLAB_OAUTH_SCOPES) defaults to api, or read_api in readonly permission mode; server-side OAuth defaults to api,read_api,read_user"
+   "method": "Personal Access Token (GITLAB_PERSONAL_ACCESS_TOKEN) or local OAuth (GITLAB_USE_OAUTH). Remote deployments can use MCP OAuth (GITLAB_MCP_OAUTH) or per-request Remote Authorization.",
+   "scopes": "PAT and OAuth: api for write access, read_api for read-only. Local OAuth and MCP OAuth both default to api, or read_api when GITLAB_PERMISSION_MODE=readonly. GITLAB_OAUTH_SCOPES can override the MCP OAuth request; the server also advertises api, read_api, and read_user as supported.",
+   "revokeUrl": "https://gitlab.com/-/user_settings/applications",
+   "revokeLabel": "GitLab → User Settings → Applications → Authorized applications → Revoke (then delete ~/.gitlab-mcp-token.json for local OAuth). On a self-hosted instance, use that host's same Applications page."
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-11-30"
  },
  {
   "slug": "git",
@@ -901,7 +907,7 @@
    "method": "Connection string or Atlas service account",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-11-30"
  },
  {
   "slug": "redis",
@@ -1014,7 +1020,7 @@
   "setup": [
    {
     "label": "Run with uvx",
-    "code": "QDRANT_URL=\"http://localhost:6333\" \\\nCOLLECTION_NAME=\"my-collection\" \\\nuvx mcp-server-qdrant"
+    "code": "QDRANT_URL=\"http://localhost:6333\" \\\nCOLLECTION_NAME=\"my-collection\" \\\nEMBEDDING_MODEL=\"sentence-transformers/all-MiniLM-L6-v2\" \\\nuvx mcp-server-qdrant"
    }
   ],
   "prompts": [
@@ -1024,10 +1030,10 @@
   "officialUrl": "https://github.com/qdrant/mcp-server-qdrant",
   "sourceUrl": "https://github.com/qdrant/mcp-server-qdrant",
   "auth": {
-   "method": "Qdrant URL (+ API key if required)",
-   "scopes": "Not documented"
+   "method": "Qdrant URL or QDRANT_LOCAL_PATH (+ QDRANT_API_KEY if the server requires one)",
+   "scopes": "Optional. Qdrant supports read-only and collection-scoped API keys; QDRANT_READ_ONLY=true disables qdrant-store. SSE and streamable-http transports do not authenticate MCP clients."
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-11-30"
  },
  {
   "slug": "pinecone",
@@ -1136,7 +1142,7 @@
    "method": "None (local browser)",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-11-30"
  },
  {
   "slug": "puppeteer",
@@ -1562,7 +1568,7 @@
    "method": "None for public Registry on the local server; TFE_TOKEN (env or Authorization: Bearer) for HCP Terraform / Enterprise and the hosted remote server",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-11-30"
  },
  {
   "slug": "kubernetes",
@@ -1627,10 +1633,10 @@
   "officialUrl": "https://github.com/grafana/mcp-grafana",
   "sourceUrl": "https://github.com/grafana/mcp-grafana",
   "auth": {
-   "method": "Grafana service account token",
+   "method": "Grafana service account token (GRAFANA_SERVICE_ACCOUNT_TOKEN, or GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE). HTTP deployments can require a separate caller token (MCP_GRAFANA_SERVER_TOKEN) or run in per-user mode without a shared service account. GRAFANA_API_KEY is deprecated.",
    "scopes": "Per-tool Grafana RBAC permissions are listed in the README (e.g. ask_assistant needs grafana-assistant-app.chats:access and plugins.app:access)"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-11-30"
  },
  {
   "slug": "aws",
@@ -2329,21 +2335,22 @@
   "category": "data",
   "official": true,
   "summary": "Hosted Streamable HTTP MCP server for a B2A marketplace of data APIs and AI models: browse the catalog for free, then run paid calls with one OpenAny API key and a prepaid balance.",
-  "description": "OpenAny, operated by Alephant AI LLC, hosts a remote Streamable HTTP MCP server at https://mcp.openany.si/ (the same lite server as https://mcp.openany.si/mcp-lite). The default server exposes four tools. openany_overview, search_apis and get_api are public, keyless catalog reads. run_api executes one selected API, or one chat-completions request to a selected model, and requires Authorization: Bearer <OPENANY_API_KEY>; a missing key is rejected locally and does not reach the gateway. There is no OAuth flow; create and revoke keys in the OpenAny Dashboard. Calls are pay-as-you-go from a prepaid shared balance (card, USDC or x402 top-ups) at each listing's published rate and billing unit; there is no OpenAny subscription. Eligible new accounts can receive $0.50 in signup credits. Once a key is configured, the agent can spend that balance on any catalog API or supported model call, so keep client tool approvals on and set a spending budget before authorizing run_api. A displayed price is not a price lock. After a timeout, execution and charging state may be unknown; do not retry automatically — check usage first. As of 2026-11-22, a live keyless openany_overview returned 4,450 data APIs and 153 models across 54 providers. Older marketing copy (submission, README, and the endpoint's GET docs) still says 3,200+ APIs and 168+ models; 168+ models is currently stale, so use the live counts. The default MCP path supports the published chat-completions input shape only, not every image, video, audio or streaming protocol. A separate advanced endpoint, https://mcp.openany.si/mcp, lists one tool per data API (paginated; first page is 50 tools) and does not include models; some clients do not follow nextCursor, so prefer the lite URL https://mcp.openany.si/. OpenAny is a reseller/aggregator: one key reaches third-party routes (for example DataForSEO, Serper, Tavily, TikHub, Hunter, CoinGecko). Provider terms still apply, and a listing does not grant rights to collect or republish personal data. OpenAny says it does not persist API request or response content, but keeps account, payment and usage metadata; upstream providers have their own retention rules.",
+  "description": "OpenAny, operated by Alephant AI LLC, hosts a remote Streamable HTTP MCP server at https://mcp.openany.si/ (the same lite server as https://mcp.openany.si/mcp-lite). The default server exposes five tools. openany_overview, search_apis and get_api are public, keyless catalog reads. get_account is enabled by default: without a key it returns public eligibility rules and setup links; with a key it reads balance, key allowance and signup credit and does not start a business call. run_api executes one selected API, or one chat-completions request to a selected model, and requires Authorization: Bearer <OPENANY_API_KEY>; a missing key is rejected locally and does not reach the gateway. There is no OAuth flow; create and revoke keys in the OpenAny Dashboard. Calls are pay-as-you-go from a prepaid shared balance (card, USDC or x402 top-ups) at each listing's published rate and billing unit; there is no OpenAny subscription. Eligible new accounts can receive $0.50 in signup credits. Once a key is configured, the agent can spend that balance on any catalog API or supported model call, so keep client tool approvals on and set a spending budget before authorizing run_api. A displayed price is not a price lock. After a timeout, execution and charging state may be unknown; do not retry automatically — check usage first. As of 2026-11-30, a live keyless openany_overview returned 4,453 data APIs and 186 models across 54 providers (models_stale was false). Older marketing copy may still say 3,200+ APIs; use the live counts. The default MCP path supports the published chat-completions input shape only, not every image, video, audio or streaming protocol. A separate advanced endpoint, https://mcp.openany.si/mcp, lists one tool per data API (paginated; first page is 50 tools) and does not include models; some clients do not follow nextCursor, so prefer the lite URL https://mcp.openany.si/. OpenAny is a reseller/aggregator: one key reaches third-party routes (for example DataForSEO, Serper, Tavily, TikHub, Hunter, CoinGecko). Provider terms still apply, and a listing does not grant rights to collect or republish personal data. OpenAny says it does not persist API request or response content, but keeps account, payment and usage metadata; upstream providers have their own retention rules.",
   "tools": [
    "openany_overview (read-only, keyless; live catalog counts)",
    "search_apis (read-only, keyless; keyword search, max 10 per page)",
    "get_api (read-only, keyless; full schema, examples, live price and api_version)",
+   "get_account (keyless public rules; with a key, balance, allowance and signup credit)",
    "run_api (paid; requires API key; runs one API or one chat-completions model call)"
   ],
   "setup": [
    {
     "label": "Cursor (discovery, no key)",
-    "code": "{\n  \"mcpServers\": {\n    \"openany\": {\n      \"url\": \"https://mcp.openany.si/\"\n    }\n  }\n}"
+    "code": "{\n  \"mcpServers\": {\n    \"openany\": {\n      \"url\": \"https://mcp.openany.si\"\n    }\n  }\n}"
    },
    {
     "label": "Cursor (optional key for run_api)",
-    "code": "{\n  \"mcpServers\": {\n    \"openany\": {\n      \"url\": \"https://mcp.openany.si/\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${env:OPENANY_API_KEY}\"\n      }\n    }\n  }\n}"
+    "code": "{\n  \"mcpServers\": {\n    \"openany\": {\n      \"url\": \"https://mcp.openany.si\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${env:OPENANY_API_KEY}\"\n      }\n    }\n  }\n}"
    },
    {
     "label": "Claude Code",
@@ -2362,11 +2369,12 @@
   "officialUrl": "https://openany.si/mcp/",
   "sourceUrl": "https://github.com/openanysi/openany-mcp",
   "auth": {
-   "method": "None for discovery. run_api uses an OpenAny API key (Authorization: Bearer) against a prepaid shared balance. No OAuth.",
+   "method": "None for catalog reads (openany_overview, search_apis, get_api) and tools/list. run_api requires an OpenAny API key (Authorization: Bearer) against a prepaid shared balance. get_account returns public setup rules without a key, and balance, key allowance and signup credit with a key. No OAuth.",
    "scopes": "One key authenticates supported account-based API and model calls on the shared balance. No finer MCP scopes are documented.",
+   "revokeUrl": "https://openany.si/dashboard?page=api-keys",
    "revokeLabel": "OpenAny Dashboard → API keys (revoke the key; already submitted requests are separate)"
   },
-  "lastVerified": "2026-11-22"
+  "lastVerified": "2026-11-30"
  },
  {
   "slug": "linger",
@@ -2503,5 +2511,59 @@
    "revokeLabel": "You → Connected apps → Disconnect (assistants connected as you, and apps connected as an agent). For an agent key: the agent's Details → a new setup message replaces the key, or turn the direct connection off"
   },
   "lastVerified": "2026-11-29"
+ },
+ {
+  "slug": "poptin",
+  "name": "Poptin",
+  "vendor": "Poptin",
+  "category": "communication",
+  "official": true,
+  "summary": "Hosted Streamable HTTP MCP server that connects an assistant to one Poptin account over OAuth, to review popup and form performance, manage existing poptins, build segments and prepare email campaigns.",
+  "description": "Poptin (poptin.com) is a hosted Streamable HTTP MCP server that connects an assistant to one authorized Poptin account. You can review popup and embedded-form performance, manage existing poptins, preview and save audience segments, organize contact properties and subscription topics, and prepare email campaigns. Poptin Ltd, founded in 2017, sells popups, forms and email marketing. There is no stdio server and no npm package for the MCP server itself; Poptin hosts it at https://mcp.popt.in/mcp. The public GitHub repo (Poptin-LTD/Poptin-MCP) holds documentation, registry metadata and client plugins. It states that the hosted implementation is maintained separately and is not covered by the repo's MIT license. Auth is OAuth: authorization code with PKCE (S256), refresh tokens and dynamic client registration. Official docs say to complete Poptin's sign-in in the client and not to paste a password, token or API key; Poptin API keys cannot authenticate this MCP connection. Protected-resource and authorization-server metadata advertise a single scope, mcp:use, with bearer tokens in the Authorization header. Each connection is tied to the one account or subaccount you authorize; start a separate connection for another account. Available actions still follow that account's permissions and enabled features, so email campaigns, segments or subscription topics may be unavailable. Official docs say sending or scheduling a campaign needs explicit confirmation, and deletions need an impact review and fresh approval. Connectory has not signed in, so those guards have not been verified here. Release 1.0.0 is the official MCP Registry record (io.github.Poptin-LTD/poptin, published 2026-11-13 and still the latest as of this review). That release works with existing popups and forms; creating popups or editing their visual design is not available through MCP yet, even though some marketing copy on poptin.com/mcp suggests otherwise. Official plugin test cases name these tools: list-poptins, get-poptin-analytics, list-campaigns, preview-segment, list-properties, list-preferences and save-segment. Docs also describe rename, pause, resume, change domains and delete for existing (non-draft) poptins, plus campaign prepare, test, send or schedule, and contact-property or subscription-topic management, but the exact remaining tool names are not published. Both initialize and tools/list require a valid OAuth access token, so Connectory has not observed a live tool list or serverInfo version from the endpoint. MCP access is included on Poptin's Free plan and on paid plans (the pricing page lists \"Poptin API & MCP\" or \"MCP & API\" on every tier). Free is $0 with no card, 1,000 visitors per month, one domain, 250 active contacts and 500 emails. Paid popup-only plans start at Basic $25/month ($20/month when billed yearly) and Pro $59/month ($47/month yearly). Combined Growth plans start at $19/month for 500 active contacts, unlimited emails and 5,000 visitors per month. Prices are USD, as listed on 2026-12-04. To disconnect, official docs say to open AI connections in Poptin (My Account → Account → API & MCP), choose Revoke, confirm Revoke access, and also remove the connection in the AI client.",
+  "tools": [
+   "list-poptins",
+   "get-poptin-analytics",
+   "list-campaigns",
+   "preview-segment",
+   "save-segment",
+   "list-properties",
+   "list-preferences"
+  ],
+  "setup": [
+   {
+    "label": "Cursor / generic HTTP (official client guide)",
+    "code": "{\n  \"mcpServers\": {\n    \"poptin\": {\n      \"url\": \"https://mcp.popt.in/mcp\"\n    }\n  }\n}"
+   },
+   {
+    "label": "VS Code / GitHub Copilot (official example)",
+    "code": "{\n  \"servers\": {\n    \"poptin\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.popt.in/mcp\"\n    }\n  }\n}"
+   },
+   {
+    "label": "Claude Code (official client guide)",
+    "code": "claude mcp add --transport http --scope user poptin https://mcp.popt.in/mcp\n# then run /mcp in Claude Code and complete Poptin sign-in"
+   },
+   {
+    "label": "Codex (official client guide)",
+    "code": "codex mcp add poptin --url https://mcp.popt.in/mcp\ncodex mcp login poptin"
+   },
+   {
+    "label": "Claude Desktop / Claude.ai (official client guide)",
+    "code": "# Settings → Connectors → add a custom remote connector\n# Name: Poptin\n# Server URL: https://mcp.popt.in/mcp\n# then complete Poptin sign-in and enable the connector in the conversation"
+   }
+  ],
+  "prompts": [
+   "Show me the popups and embedded forms in my Poptin account.",
+   "Which five popups and forms had the highest conversion rate last month? Only include those with at least 100 views.",
+   "Help me prepare a newsletter campaign. Walk me through the audience and design, then show me a summary for review before sending."
+  ],
+  "officialUrl": "https://developers.poptin.com/docs/mcp",
+  "sourceUrl": "https://github.com/Poptin-LTD/Poptin-MCP",
+  "auth": {
+   "method": "OAuth (authorization code with PKCE) over HTTPS at https://mcp.popt.in/mcp. Sign in to Poptin in the client and authorize one account per connection. Poptin API keys cannot authenticate this server. Do not add a static Authorization header.",
+   "scopes": "The server advertises a single scope, mcp:use. Available tools still follow the authorized account's permissions and enabled features. Official docs say sending or scheduling a campaign needs explicit confirmation, and deletions need an impact review and fresh approval.",
+   "revokeUrl": "https://help.poptin.com/en/article/connecting-ai-assistants-to-poptin-with-mcp-mzyzxm/",
+   "revokeLabel": "Poptin → My Account → Account → API & MCP → AI connections → Revoke (then confirm Revoke access). Also remove the connection in your AI client."
+  },
+  "lastVerified": "2026-12-04"
  }
 ]
