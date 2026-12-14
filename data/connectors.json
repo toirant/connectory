@@ -2335,7 +2335,7 @@
   "category": "data",
   "official": true,
   "summary": "Hosted Streamable HTTP MCP server for a B2A marketplace of data APIs and AI models: browse the catalog for free, then run paid calls with one OpenAny API key and a prepaid balance.",
-  "description": "OpenAny, operated by Alephant AI LLC, hosts a remote Streamable HTTP MCP server at https://mcp.openany.si/ (the same lite server as https://mcp.openany.si/mcp-lite). The default server exposes five tools. openany_overview, search_apis and get_api are public, keyless catalog reads. get_account is enabled by default: without a key it returns public eligibility rules and setup links; with a key it reads balance, key allowance and signup credit and does not start a business call. run_api executes one selected API, or one chat-completions request to a selected model, and requires Authorization: Bearer <OPENANY_API_KEY>; a missing key is rejected locally and does not reach the gateway. There is no OAuth flow; create and revoke keys in the OpenAny Dashboard. Calls are pay-as-you-go from a prepaid shared balance (card, USDC or x402 top-ups) at each listing's published rate and billing unit; there is no OpenAny subscription. Eligible new accounts can receive $0.50 in signup credits. Once a key is configured, the agent can spend that balance on any catalog API or supported model call, so keep client tool approvals on and set a spending budget before authorizing run_api. A displayed price is not a price lock. After a timeout, execution and charging state may be unknown; do not retry automatically — check usage first. As of 2026-11-30, a live keyless openany_overview returned 4,453 data APIs and 186 models across 54 providers (models_stale was false). Older marketing copy may still say 3,200+ APIs; use the live counts. The default MCP path supports the published chat-completions input shape only, not every image, video, audio or streaming protocol. A separate advanced endpoint, https://mcp.openany.si/mcp, lists one tool per data API (paginated; first page is 50 tools) and does not include models; some clients do not follow nextCursor, so prefer the lite URL https://mcp.openany.si/. OpenAny is a reseller/aggregator: one key reaches third-party routes (for example DataForSEO, Serper, Tavily, TikHub, Hunter, CoinGecko). Provider terms still apply, and a listing does not grant rights to collect or republish personal data. OpenAny says it does not persist API request or response content, but keeps account, payment and usage metadata; upstream providers have their own retention rules.",
+  "description": "OpenAny, operated by Alephant AI LLC, hosts a remote Streamable HTTP MCP server at https://mcp.openany.si/ (the same lite server as https://mcp.openany.si/mcp-lite). The default server exposes five tools. openany_overview, search_apis and get_api are public, keyless catalog reads. get_account is enabled by default: without a key it returns public eligibility rules and setup links; with a key it reads balance, key allowance and signup credit and does not start a business call. run_api executes one selected API, or one chat-completions request to a selected model, and requires Authorization: Bearer <OPENANY_API_KEY>; a missing key is rejected locally and does not reach the gateway. There is no OAuth flow; create and revoke keys in the OpenAny Dashboard. Calls are pay-as-you-go from a prepaid shared balance (card, USDC or x402 top-ups) at each listing's published rate and billing unit; there is no OpenAny subscription. Eligible new accounts can receive $0.50 in signup credits. Once a key is configured, the agent can spend that balance on any catalog API or supported model call, so keep client tool approvals on and set a spending budget before authorizing run_api. A displayed price is not a price lock. After a timeout, execution and charging state may be unknown; do not retry automatically — check usage first. As of 2026-11-30, a live keyless openany_overview returned 4,453 data APIs and 186 models across 54 providers (models_stale was false). Older marketing copy may still say 3,200+ APIs; use the live counts. The default MCP path supports the published chat-completions input shape only, not every image, video, audio or streaming protocol. A separate advanced endpoint, https://mcp.openany.si/mcp, lists one tool per data API (paginated; first page is 50 tools) and does not include models; some clients do not follow nextCursor, so prefer the lite URL https://mcp.openany.si/. OpenAny is a reseller/aggregator: one key reaches third-party routes (for example DataForSEO, Serper, Tavily, TikHub, Hunter, CoinGecko). Provider terms still apply, and a listing does not grant rights to collect or republish personal data. OpenAny says it does not persist API request or response content, but keeps account, payment and usage metadata; upstream providers have their own retention rules. OpenAny also publishes a set of local stdio \"research\" packages from the monorepo github.com/siopenany/just-mcps (105 package folders as of 2026-12-14), installed with npx -y @openanysi/<name>, for example @openanysi/music-credit-research-mcp and @openanysi/youtube-content-research-mcp. Each is a thin wrapper around the same OpenAny gateway: its data tools need the same OPENANY_API_KEY, are billed per call from the same prepaid balance (the READMEs say empty results may incur a charge), and send queries to OpenAny. Each package adds three free keyless utilities (get_tool_info, get_workflow, search_openany_capabilities). Keys for these packages are managed and revoked on the same OpenAny API keys page. Connectory lists them here rather than as separate entries.",
   "tools": [
    "openany_overview (read-only, keyless; live catalog counts)",
    "search_apis (read-only, keyless; keyword search, max 10 per page)",
@@ -2565,5 +2565,100 @@
    "revokeLabel": "Poptin → My Account → Account → API & MCP → AI connections → Revoke (then confirm Revoke access). Also remove the connection in your AI client."
   },
   "lastVerified": "2026-12-04"
+ },
+ {
+  "slug": "eventtia",
+  "name": "Eventtia MCP",
+  "vendor": "Eventtia",
+  "category": "productivity",
+  "official": true,
+  "summary": "Hosted Streamable HTTP MCP server for Eventtia event management: events, attendees, registration forms, agendas, check-in and payments, signed in with your Eventtia account over OAuth.",
+  "description": "Eventtia (eventtia.com) is event management software, and its official remote MCP server lets Claude, ChatGPT, Cursor, Gemini, Copilot or another MCP client manage events, attendees, registrations, agendas, check-ins and payments. Eventtia hosts it at https://connect-mcp.eventtia.com/mcp over Streamable HTTP; there is no local stdio server to install. The official MCP Registry record is com.eventtia/connect 1.0.0 (published 2026-11-20). The public GitHub repo Eventtia/connect-mcp-server holds documentation for the hosted server. Auth is OAuth 2.1: an unauthenticated request gets HTTP 401 with a WWW-Authenticate header pointing at the protected-resource metadata, which advertises the single scope api_access with bearer tokens in the Authorization header. The authorization server supports dynamic client registration, PKCE (S256) and a revocation endpoint. Official docs say you sign in with your Eventtia email and password from inside the assistant, that the assistant receives a session tied to your account and never holds your password, and that every call runs as you with your existing Eventtia role and permissions, so a user who cannot delete an attendee still cannot delete one through an agent. The docs describe the server as stateless, with no cached copy of event data between calls, and say every write lands in your Eventtia history attributed to your account. Eventtia says the MCP server is included in every plan, is not an add-on or premium tier, and has no expiry. Official docs list 51 tools: 26 read, 22 write and 3 delete. Connectory has not signed in, so it has not observed a live tools/list, and tool names and counts come from the vendor's published list. To disconnect, Eventtia's docs say the connection lives in your assistant's connector list and that removing it there ends the access; Connectory found no Eventtia-side page for revoking connected apps.",
+  "tools": [
+   "Events (8): createEvent, updateEvent, listEvents, getEvent, getEventSummary, getEventModules, listEventCustomFields, searchCities",
+   "Attendees and registration (8): createAttendee, updateAttendee, getAttendee, listAttendees, confirmAttendee, rejectAttendee, resendAttendeeEmail, getAttendeeEventCheckin",
+   "Attendee types and forms (9): createAttendeeType, updateAttendeeType, listAttendeeTypes, getAttendeeType, createAttendeeTypeCustomField, updateAttendeeTypeCustomField, listAttendeeTypeCustomFields, getAttendeeTypeFormSchema, listAttendeeTypeGroupLimits",
+   "Agenda and sessions (7): createSession, updateSession, getSession, destroySession, listSessions, enrollAttendeeInSession, unenrollAttendeeFromSession",
+   "Workshops (6): createWorkshop, updateWorkshop, listWorkshops, getWorkshop, getWorkshopStats, listAttendeeWorkshopCheckins",
+   "Speakers (4): createSpeaker, updateSpeaker, listSpeakers, getSpeaker",
+   "Check-in and access control (6): createCheckpoint, updateCheckpoint, deleteCheckpoint, listCheckpoints, getCheckpoint, listAttendeeCheckpointCheckins",
+   "Payments (3): createPayment, listPayments, deletePayment"
+  ],
+  "setup": [
+   {
+    "label": "Cursor / generic HTTP (official client docs)",
+    "code": "{\n  \"mcpServers\": {\n    \"eventtia\": {\n      \"url\": \"https://connect-mcp.eventtia.com/mcp\"\n    }\n  }\n}\n# Sign in with your Eventtia credentials when the client asks for them."
+   },
+   {
+    "label": "Claude (official docs: listed in the Claude connectors library)",
+    "code": "# 1. Settings → Connectors\n# 2. Search the connectors library for: Eventtia\n# 3. Click Connect, then sign in with your Eventtia email and password\n# 4. Start a chat and try: \"List my upcoming Eventtia events.\""
+   },
+   {
+    "label": "ChatGPT (official docs: listed in the ChatGPT Plugins directory; access depends on plan and region)",
+    "code": "# 1. Open Plugins in ChatGPT\n# 2. Search the directory for: Eventtia\n# 3. Install plugin, then Connect and sign in with your Eventtia email and password\n# 4. Start a chat and try: \"List my upcoming Eventtia events.\""
+   },
+   {
+    "label": "Other clients (Gemini, Copilot or your own agent; official docs)",
+    "code": "# Add a connector or MCP server with URL: https://connect-mcp.eventtia.com/mcp\n# then sign in with your Eventtia account"
+   }
+  ],
+  "prompts": [
+   "Create a one day conference in Lisbon on June 3 with a 300 person capacity.",
+   "Show me every attendee who registered but has not been confirmed yet.",
+   "How many people have checked in at the main entrance so far today?"
+  ],
+  "officialUrl": "https://www.eventtia.com/mcp-server/",
+  "sourceUrl": "https://github.com/Eventtia/connect-mcp-server",
+  "auth": {
+   "method": "OAuth 2.1 (remote server). Sign in with your Eventtia account from the client; the assistant receives a session tied to your account and calls run with your Eventtia role and permissions.",
+   "scopes": "api_access (advertised in protected-resource metadata). The authorization server supports dynamic client registration and PKCE (S256). Actions still follow your Eventtia role.",
+   "revokeLabel": "Remove Eventtia from your assistant's connector list; Eventtia's docs say this ends the access. Connectory found no Eventtia-side page for revoking connected apps."
+  },
+  "lastVerified": "2026-12-14"
+ },
+ {
+  "slug": "klarr",
+  "name": "Klarr",
+  "vendor": "Klarr",
+  "category": "productivity",
+  "official": true,
+  "summary": "Hosted Streamable HTTP MCP server for independent restaurants: bookings, customers, menus, opening hours, Google reviews and messages, signed in with a Klarr account over OAuth.",
+  "description": "Klarr (klarr.net) is restaurant software from a French company for commission-free bookings, reviews, social posts and menus. Its official remote MCP server lets Claude, ChatGPT, Grok, Manus or Mistral's Le Chat manage bookings, customers, menus, opening hours, review replies and content. It is hosted at https://www.klarr.net/mcp over Streamable HTTP (stateless, POST with JSON responses, no SSE stream). The official MCP Registry name is net.klarr/klarr 1.0.0 (published 2026-12-11). Auth is OAuth 2.1 with PKCE (S256) and dynamic client registration; there is no API key. An unauthenticated request gets HTTP 401 with a WWW-Authenticate header, and the protected-resource metadata advertises the single scope klarr. Each restaurant owner signs in with their own Klarr account (email, Google or Apple), checks what the assistant will be able to do, and authorizes it. The assistant has the same rights as the signed-in account, so a Service account stays a Service account. Official docs say actions are done after the owner's OK, and that email campaigns can only be prepared as drafts from the assistant, with sending always done by the owner on klarr.net. Klarr's own MCP page lists 45 tools in seven groups, and the tool names are French, for example reservations, creer_reservation, repondre_avis and carte. Connectory has not signed in, so it has not observed a live tools/list. Klarr is a paid product with no free plan: the pricing page lists Reservations at €29 excl. VAT per month (€34.80 incl. VAT, 30-day trial) and Visibility at €37.50 excl. VAT per month (€45 incl. VAT, 14-day trial), or both together at €59 excl. VAT per month, with trials that need no card. The connector is included at no extra cost, though most assistants require a paid plan to add a custom connector. To disconnect, Klarr's help page says to remove Klarr from your assistant's connectors, or to write to Klarr to cut all current access. Prices as listed on 2026-12-14.",
+  "tools": [
+   "Restaurants: liste_etablissements, fiche_etablissement, modifier_description, horaires, modifier_horaires, faq, gerer_faq",
+   "Today: briefing_du_jour, resultats, chiffre_affaires",
+   "Bookings: reservations, demandes_en_attente, repondre_demande, creneaux, creer_reservation, gerer_reservation, fermer, rouvrir, liste_attente, reservations_par_canal, statistiques_reservations, fiche_client",
+   "Reviews and messages: avis_google, repondre_avis, messages, conversation, repondre_message",
+   "Menu and orders: carte, ajouter_plat, modifier_plat, photo_plat, plat_epuise, commandes, pause_commandes",
+   "Visibility and content: visibilite_ia, preparations, traiter_preparation, publier_post, ajouter_photo, articles, ecrire_article, publier_article",
+   "Marketing: campagnes, preparer_campagne, bons_cadeaux"
+  ],
+  "setup": [
+   {
+    "label": "Cursor / generic HTTP (official endpoint)",
+    "code": "{\n  \"mcpServers\": {\n    \"klarr\": {\n      \"url\": \"https://www.klarr.net/mcp\"\n    }\n  }\n}\n# A Klarr page opens: sign in, check what the assistant may do, then Authorize."
+   },
+   {
+    "label": "Claude (official help: directory or custom connector)",
+    "code": "# Open Klarr in the Claude directory and click Connect,\n# or Settings → Connectors → add a custom connector with:\n# URL: https://www.klarr.net/mcp"
+   },
+   {
+    "label": "ChatGPT / Grok / Manus / Le Chat (official help: custom connector)",
+    "code": "# ChatGPT: Plugins → Add → Add a custom MCP server\n# Grok: Settings → Connect Apps → Add a custom connector\n# Manus: Connectors → Add custom connector\n# Le Chat: Sidebar → Context → Connectors → Connect → Add connector → custom\n# URL: https://www.klarr.net/mcp (no authentication or client ID to fill in)"
+   }
+  ],
+  "prompts": [
+   "What have I got tonight?",
+   "Do I have room for six on Saturday at 8 pm? If so, book it under Dupont.",
+   "Reply to this week's reviews."
+  ],
+  "officialUrl": "https://www.klarr.net/aide/en/connecteur-ia",
+  "sourceUrl": "https://www.klarr.net/mcp",
+  "auth": {
+   "method": "OAuth 2.1 with PKCE (S256) and dynamic client registration (remote server). Sign in with your Klarr account; no API key.",
+   "scopes": "klarr (advertised in protected-resource metadata). The assistant has the same rights as the signed-in Klarr account.",
+   "revokeLabel": "Remove Klarr from your assistant's connectors, or write to Klarr to cut all current access (per Klarr's help page)."
+  },
+  "lastVerified": "2026-12-14"
  }
 ]
