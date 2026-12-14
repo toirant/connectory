@@ -6,7 +6,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "GitHub's official MCP server: work with repos, issues, pull requests, Actions and code security from your agent.",
-  "description": "The GitHub MCP Server connects AI tools directly to GitHub's platform, letting agents read repositories and code files, manage issues and pull requests, analyze code, and automate workflows. It is available as a remote server hosted by GitHub at https://api.githubcopilot.com/mcp/ or as a local server run via Docker. Remote auth is OAuth or a PAT; the local server can also run a browser-based OAuth login (token kept in memory only) or take GITHUB_PERSONAL_ACCESS_TOKEN, which takes precedence over OAuth.",
+  "description": "The GitHub MCP Server connects AI tools directly to GitHub's platform, letting agents read repositories and code files, manage issues and pull requests, analyze code, and automate workflows. It is available as a remote server hosted by GitHub at https://api.githubcopilot.com/mcp/ or as a local server run via Docker. Remote auth is OAuth or a PAT; the local server can also run a browser-based OAuth login (token kept in memory only) or take GITHUB_PERSONAL_ACCESS_TOKEN, which takes precedence over OAuth. Optional lockdown mode (--lockdown-mode or GITHUB_LOCKDOWN_MODE=1 locally; the X-MCP-Lockdown header can turn it on, not off, over HTTP) hides public-repo content from authors without push access. Experimental features are on https://api.githubcopilot.com/mcp/insiders (or the X-MCP-Insiders: true header; --insiders / GITHUB_INSIDERS=true locally). GitHub Enterprise Cloud with data residency uses https://copilot-api.<subdomain>.ghe.com/mcp; GitHub Enterprise Server is local-only via GITHUB_HOST.",
   "tools": [
    "Default toolsets: context, repos, issues, pull_requests, users",
    "Other toolsets: actions, code_quality, code_security, copilot, copilot_automations, copilot_issue_intents, dependabot, discussions, gists, git, governance, labels, notifications, orgs, projects, secret_protection, security_advisories, stargazers",
@@ -35,7 +35,7 @@
    "revokeUrl": "https://github.com/settings/applications",
    "revokeLabel": "GitHub → Settings → Applications → Authorized OAuth Apps"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "gitlab",
@@ -44,7 +44,7 @@
   "category": "dev-tools",
   "official": false,
   "summary": "Community GitLab MCP server covering merge requests, pipelines, projects and the GitLab API.",
-  "description": "A widely used community-maintained MCP server for GitLab. It exposes tools for merge requests, diffs, pipelines and jobs, groups, environments and generic GitLab API requests. The original reference GitLab server from the MCP project is archived. Since v3.0.0 the server starts with a lean default of 40 tools (38 in the core toolset, plus discover_tools and help); 291 tools exist in total. Call discover_tools to activate more for this session. Do not set GITLAB_TOOLSETS=all — it loads ~all schemas (~73k tokens). The execute_graphql tool and the rest of the api toolset are opt-in and bypass other tool filters. The README recommends installing the zereight-mcp-gitlab binary (npm or Homebrew), or pinning npx to @zereight/mcp-gitlab@3.0.0; use @latest for the newest release (currently 3.1.0). Every GITLAB_API_URL entry must start with http:// or https://, and a comma in an embedded password must be written as %2C; since v3.0.0 an ambiguous comma list is refused at startup. Legacy flags such as GITLAB_READ_ONLY_MODE, GITLAB_ALLOWED_GROUPS, and the USE_* toolset toggles were removed in v3.0.0 and now stop the server if still set; use GITLAB_PERMISSION_MODE and GITLAB_TOOLSETS instead. v2 security support ends on 2027-02-28 or 90 days after the v3.0 release, whichever is later.",
+  "description": "A widely used community-maintained MCP server for GitLab. It exposes tools for merge requests, diffs, pipelines and jobs, groups, environments and generic GitLab API requests. The original reference GitLab server from the MCP project is archived. Since v3.0.0 the server starts with a lean default of 40 tools (38 in the core toolset, plus discover_tools and help); 293 tools exist in total. Call discover_tools to activate more for this session. Do not set GITLAB_TOOLSETS=all — it loads ~all schemas (~66k tokens). The execute_graphql tool and the rest of the api toolset are opt-in and bypass other tool filters. The README recommends installing the zereight-mcp-gitlab binary (npm or Homebrew), or pinning npx to @zereight/mcp-gitlab@3.1.4 (the previous stable release the docs recommend); use @latest for the newest release (currently 3.2.0). Every GITLAB_API_URL entry must start with http:// or https://, and a comma in an embedded password must be written as %2C; since v3.0.0 an ambiguous comma list is refused at startup. Legacy flags such as GITLAB_READ_ONLY_MODE, GITLAB_ALLOWED_GROUPS, and the USE_* toolset toggles were removed in v3.0.0 and now stop the server if still set; use GITLAB_PERMISSION_MODE and GITLAB_TOOLSETS instead. v2 security support ends on 2027-02-28 or 90 days after the v3.0 release, whichever is later.",
   "tools": [
    "discover_tools",
    "get_merge_request",
@@ -56,7 +56,7 @@
   "setup": [
    {
     "label": "Run with npx (README's pinned stable release)",
-    "code": "{\n  \"mcpServers\": {\n    \"gitlab\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@zereight/mcp-gitlab@3.0.0\"],\n      \"env\": {\n        \"GITLAB_PERSONAL_ACCESS_TOKEN\": \"<your token>\",\n        \"GITLAB_API_URL\": \"https://gitlab.com/api/v4\"\n      }\n    }\n  }\n}"
+    "code": "{\n  \"mcpServers\": {\n    \"gitlab\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@zereight/mcp-gitlab@3.1.4\"],\n      \"env\": {\n        \"GITLAB_PERSONAL_ACCESS_TOKEN\": \"<your token>\",\n        \"GITLAB_API_URL\": \"https://gitlab.com/api/v4\"\n      }\n    }\n  }\n}"
    },
    {
     "label": "Global binary (README's primary install)",
@@ -71,12 +71,12 @@
   "officialUrl": "https://github.com/zereight/gitlab-mcp",
   "sourceUrl": "https://github.com/zereight/gitlab-mcp",
   "auth": {
-   "method": "Personal Access Token (GITLAB_PERSONAL_ACCESS_TOKEN) or local OAuth (GITLAB_USE_OAUTH). Remote deployments can use MCP OAuth (GITLAB_MCP_OAUTH) or per-request Remote Authorization.",
+   "method": "Personal Access Token (GITLAB_PERSONAL_ACCESS_TOKEN) or local OAuth (GITLAB_USE_OAUTH). Remote deployments can use MCP OAuth (GITLAB_MCP_OAUTH) or per-request Remote Authorization. For SSO, remote shells or background clients, zereight-mcp-gitlab auth runs the OAuth device flow (GitLab 17.9+).",
    "scopes": "PAT and OAuth: api for write access, read_api for read-only. Local OAuth and MCP OAuth both default to api, or read_api when GITLAB_PERMISSION_MODE=readonly. GITLAB_OAUTH_SCOPES can override the MCP OAuth request; the server also advertises api, read_api, and read_user as supported.",
    "revokeUrl": "https://gitlab.com/-/user_settings/applications",
    "revokeLabel": "GitLab → User Settings → Applications → Authorized applications → Revoke (then delete ~/.gitlab-mcp-token.json for local OAuth). On a self-hosted instance, use that host's same Applications page."
   },
-  "lastVerified": "2026-11-30"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "git",
@@ -85,7 +85,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Reference server for reading, searching and manipulating local Git repositories.",
-  "description": "One of the reference servers maintained in the official modelcontextprotocol/servers repo. It gives an LLM tools to inspect status, diffs, logs, remotes and branches, and to stage, commit, reset, checkout, merge and show objects in a local Git repository. As of the v2.4.0 monorepo release it is built on the MCP Python SDK 2.x (mcp>=2.3,<3).",
+  "description": "One of the reference servers maintained in the official modelcontextprotocol/servers repo. It gives an LLM tools to inspect status, diffs, logs, remotes and branches, and to stage, commit, reset, checkout, merge and show objects in a local Git repository. It also ships two prompts, git_commit_message and git_summarize_changes. It is built on the MCP Python SDK 2.x (mcp>=2.3,<3). Since the v2.8.0 monorepo release it can also run as a Streamable HTTP server with --transport streamable-http (default 127.0.0.1:3001/mcp; setting HOST=0.0.0.0 exposes it to the network).",
   "tools": [
    "git_status",
    "git_diff_unstaged",
@@ -106,6 +106,10 @@
    {
     "label": "Run with uvx",
     "code": "{\n  \"mcpServers\": {\n    \"git\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-git\", \"--repository\", \"path/to/git/repo\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Streamable HTTP (v2.8.0+)",
+    "code": "# start the server (serves /mcp on 127.0.0.1:3001; HOST/PORT override)\nuvx mcp-server-git --transport streamable-http --repository path/to/git/repo\n\n# client config\n{\n  \"mcpServers\": {\n    \"git\": {\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:3001/mcp\"\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -119,7 +123,7 @@
    "method": "None (local repository access)",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "filesystem",
@@ -128,7 +132,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Reference server for secure file operations restricted to directories you allow.",
-  "description": "Official reference server that lets an agent read, write, append, copy, edit, move and search files, but only inside the directories passed on the command line. --read-only disables write tools, and --read-only-dir can mark specific directories read-only. MCP Roots are deprecated and apply only to 2025-era clients. Requires Node.js 24 or later (as of server version 2.0.0).",
+  "description": "Official reference server that lets an agent read, write, append, copy, edit, move and search files, but only inside the directories passed on the command line. --read-only disables write tools, and --read-only-dir can mark specific directories read-only, and --confine-roots keeps client-supplied roots inside the command-line directories. MCP Roots are deprecated and apply only to 2025-era clients. Requires Node.js 24 or later (as of server version 2.0.0). Since the v2.8.0 monorepo release it can also run as a Streamable HTTP server with --transport streamable-http (default 127.0.0.1:3001/mcp; setting HOST=0.0.0.0 exposes it to the network). The HTTP server refuses browser-origin requests.",
   "tools": [
    "read_text_file",
    "read_media_file",
@@ -150,6 +154,10 @@
    {
     "label": "Run with npx",
     "code": "{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \"/Users/username/Desktop\", \"/path/to/other/allowed/dir\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Streamable HTTP (v2.8.0+)",
+    "code": "# start the server (serves /mcp on 127.0.0.1:3001; HOST/PORT override)\nnpx -y @modelcontextprotocol/server-filesystem --transport streamable-http /Users/username/Desktop\n\n# client config\n{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:3001/mcp\"\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -163,7 +171,7 @@
    "method": "None (restricted to allowed directories)",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "fetch",
@@ -172,7 +180,7 @@
   "category": "data",
   "official": true,
   "summary": "Reference server that fetches web pages and converts them to markdown for LLMs.",
-  "description": "Official reference server that retrieves a URL and converts HTML to markdown, with support for reading long pages in chunks via start_index and max_length. As of the v2.4.0 monorepo release it is built on the MCP Python SDK 2.x (mcp>=2.3,<3).",
+  "description": "Official reference server that retrieves a URL and converts HTML to markdown, with support for reading long pages in chunks via start_index and max_length. Requires Python 3.11.5+; --max-concurrent-extractions (1–64) limits parallel HTML-to-markdown extractions, e.g. args [\"mcp-server-fetch\", \"--max-concurrent-extractions\", \"2\"]. It is built on the MCP Python SDK 2.x (mcp>=2.3,<3). Since the v2.8.0 monorepo release it can also run as a Streamable HTTP server with --transport streamable-http (default 127.0.0.1:3001/mcp; setting HOST=0.0.0.0 exposes it to the network).",
   "tools": [
    "fetch (url, max_length, start_index, raw)"
   ],
@@ -180,6 +188,10 @@
    {
     "label": "Run with uvx",
     "code": "{\n  \"mcpServers\": {\n    \"fetch\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-fetch\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Streamable HTTP (v2.8.0+)",
+    "code": "# start the server (serves /mcp on 127.0.0.1:3001; HOST/PORT override)\nuvx mcp-server-fetch --transport streamable-http\n\n# client config\n{\n  \"mcpServers\": {\n    \"fetch\": {\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:3001/mcp\"\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -192,7 +204,7 @@
    "method": "None",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "memory",
@@ -201,7 +213,7 @@
   "category": "productivity",
   "official": true,
   "summary": "Knowledge-graph based persistent memory for your assistant.",
-  "description": "Official reference server that stores entities, relations and observations in a local knowledge graph so an assistant can remember facts across chats. Requires Node.js 24 or later (as of server version 2.0.0).",
+  "description": "Official reference server that stores entities, relations and observations in a local knowledge graph so an assistant can remember facts across chats. Requires Node.js 24 or later (as of server version 2.0.0). Since the v2.8.0 monorepo release it can also run as a Streamable HTTP server with --transport streamable-http (default 127.0.0.1:3001/mcp; setting HOST=0.0.0.0 exposes it to the network).",
   "tools": [
    "create_entities",
    "create_relations",
@@ -217,6 +229,10 @@
    {
     "label": "Run with npx",
     "code": "{\n  \"mcpServers\": {\n    \"memory\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-memory\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Streamable HTTP (v2.8.0+)",
+    "code": "# start the server (serves /mcp on 127.0.0.1:3001; HOST/PORT override)\nnpx -y @modelcontextprotocol/server-memory --transport streamable-http\n\n# client config\n{\n  \"mcpServers\": {\n    \"memory\": {\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:3001/mcp\"\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -229,7 +245,7 @@
    "method": "None (local)",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "sequential-thinking",
@@ -238,14 +254,18 @@
   "category": "productivity",
   "official": true,
   "summary": "Structured, reflective step-by-step problem solving through thought sequences.",
-  "description": "Official reference server that provides a tool for breaking complex problems into revisable, branching sequences of thoughts. Requires Node.js 24 or later (as of server version 2.0.0).",
+  "description": "Official reference server that provides a tool for breaking complex problems into revisable, branching sequences of thoughts. Requires Node.js 24 or later (as of server version 2.0.0). Since the v2.8.0 monorepo release it can also run as a Streamable HTTP server with --transport streamable-http (default 127.0.0.1:3001/mcp; setting HOST=0.0.0.0 exposes it to the network). The HTTP server refuses browser-origin requests.",
   "tools": [
-   "sequential_thinking"
+   "sequentialthinking"
   ],
   "setup": [
    {
     "label": "Run with npx",
     "code": "{\n  \"mcpServers\": {\n    \"sequential-thinking\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-sequential-thinking\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Streamable HTTP (v2.8.0+)",
+    "code": "# start the server (serves /mcp on 127.0.0.1:3001; HOST/PORT override)\nnpx -y @modelcontextprotocol/server-sequential-thinking --transport streamable-http\n\n# client config\n{\n  \"mcpServers\": {\n    \"sequential-thinking\": {\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:3001/mcp\"\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -258,7 +278,7 @@
    "method": "None",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "time",
@@ -267,15 +287,20 @@
   "category": "productivity",
   "official": true,
   "summary": "Current time and timezone conversion for your agent.",
-  "description": "Official reference server that returns the current time in any IANA timezone and converts times between timezones. As of the v2.4.0 monorepo release it is built on the MCP Python SDK 2.x (mcp>=2.3,<3).",
+  "description": "Official reference server that returns the current time in any IANA timezone and converts times between timezones; get_time_ago returns the current time minus a number of days, hours, minutes and seconds in a timezone. It is built on the MCP Python SDK 2.x (mcp>=2.3,<3). Since the v2.8.0 monorepo release it can also run as a Streamable HTTP server with --transport streamable-http (default 127.0.0.1:3001/mcp; setting HOST=0.0.0.0 exposes it to the network).",
   "tools": [
    "get_current_time",
-   "convert_time"
+   "convert_time",
+   "get_time_ago"
   ],
   "setup": [
    {
     "label": "Run with uvx",
     "code": "{\n  \"mcpServers\": {\n    \"time\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-time\"]\n    }\n  }\n}"
+   },
+   {
+    "label": "Streamable HTTP (v2.8.0+)",
+    "code": "# start the server (serves /mcp on 127.0.0.1:3001; HOST/PORT override)\nuvx mcp-server-time --transport streamable-http\n\n# client config\n{\n  \"mcpServers\": {\n    \"time\": {\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:3001/mcp\"\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -288,7 +313,7 @@
    "method": "None",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "everything",
@@ -297,7 +322,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Reference test server exercising every MCP feature: prompts, resources and tools.",
-  "description": "Official server meant for MCP client builders. It implements prompts, resources, tools and other protocol features so you can test a client end to end. Requires Node.js 24 or later (as of server version 2.0.0).",
+  "description": "Official server meant for MCP client builders. It implements prompts, resources, tools and other protocol features so you can test a client end to end. Requires Node.js 24 or later (as of server version 2.0.0). It serves stdio and Streamable HTTP from one process (HTTP+SSE is deprecated); the HTTP transports bind 127.0.0.1 by default (HOST overrides) and accept browser requests only from a localhost origin.",
   "tools": [
    "Sample tools, resources and prompts covering the MCP spec"
   ],
@@ -316,7 +341,7 @@
    "method": "None",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "figma",
@@ -390,7 +415,7 @@
   "category": "payments",
   "official": true,
   "summary": "Stripe's hosted MCP server for the Stripe API, documentation search, Atlas, analytics and Treasury.",
-  "description": "Stripe hosts a remote MCP server at https://mcp.stripe.com that lets MCP clients call Stripe API methods, search the Stripe knowledge base, and use account, Atlas, analytics and Treasury tools. The recommended setup is the Stripe CLI agent plugin (`stripe agent setup`). You can also add the server URL manually. Auth is OAuth for interactive clients, or an agent API key sent as a Bearer token for autonomous clients. Starting in December 2026, Stripe MCP will stop accepting full-access secret keys and restricted keys without the Agent tag; migrate to an agent API key or OAuth by 30 November 2026. Revoke OAuth sessions under User settings → OAuth sessions.",
+  "description": "Stripe hosts a remote MCP server at https://mcp.stripe.com that lets MCP clients call Stripe API methods, search the Stripe knowledge base, and use account, Atlas, analytics and Treasury tools. The recommended setup is the Stripe CLI agent plugin (`stripe agent setup`). You can also add the server URL manually. Auth is OAuth for interactive clients, or an agent API key sent as a Bearer token for autonomous clients. Starting January 11, 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys (requests get a 401 with an OAuth discovery challenge); migrate to an agent API key (marked with the Agent badge in the Dashboard) or reconnect with OAuth before then. Revoke OAuth sessions under User settings → OAuth sessions.",
   "tools": [
    "stripe_api_search / stripe_api_details / stripe_api_read / stripe_api_write",
    "get_stripe_account_info",
@@ -426,7 +451,7 @@
    "revokeUrl": "https://dashboard.stripe.com/settings/user",
    "revokeLabel": "Stripe Dashboard → User settings → OAuth sessions"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "paypal",
@@ -524,12 +549,12 @@
   "officialUrl": "https://linear.app/docs/mcp",
   "sourceUrl": "https://linear.app/docs/mcp",
   "auth": {
-   "method": "OAuth (remote server)",
-   "scopes": "Not documented",
+   "method": "OAuth 2.1 with dynamic client registration (remote server), or an OAuth token / Linear API key as Authorization: Bearer",
+   "scopes": "read for read-only access (or use https://mcp.linear.app/mcp/readonly); read-write by default",
    "revokeUrl": "https://linear.app/docs/security-and-access",
    "revokeLabel": "Linear → Settings → Account → Security & access → Authorized applications"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "notion",
@@ -672,10 +697,10 @@
   "officialUrl": "https://vercel.com/docs/mcp/vercel-mcp",
   "sourceUrl": "https://vercel.com/docs/mcp/vercel-mcp",
   "auth": {
-   "method": "OAuth (remote server)",
+   "method": "OAuth (remote server); enterprise teams can use enterprise managed authentication (Cross App Access), including Claude-issued auto-connect",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "sentry",
@@ -684,7 +709,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Sentry's official MCP server: search issues, errors, traces and logs from your agent.",
-  "description": "Sentry's MCP server lets agents query Sentry for issues, errors, traces and logs to debug production problems. Sentry hosts a remote version and also publishes @sentry/mcp-server for local stdio use.",
+  "description": "Sentry's MCP server lets agents query Sentry for issues, errors, traces and logs to debug production problems. Sentry hosts a remote version at https://mcp.sentry.dev/mcp. For local stdio (for example against self-hosted Sentry, with SENTRY_HOST), the recommended command is now the Sentry CLI's sentry mcp, which reuses your CLI login and can be limited to one org or project (sentry mcp acme/web); npx @sentry/mcp-server@latest is the legacy route. The AI-powered search tools need an LLM provider key (OpenAI, Azure OpenAI, Anthropic or OpenRouter) when self-run.",
   "tools": [
    "search_issues",
    "search_errors",
@@ -695,6 +720,10 @@
    {
     "label": "Remote server",
     "code": "{\n  \"mcpServers\": {\n    \"sentry\": {\n      \"url\": \"https://mcp.sentry.dev/mcp\"\n    }\n  }\n}"
+   },
+   {
+    "label": "Local stdio (Sentry CLI, recommended)",
+    "code": "curl https://cli.sentry.dev/install -fsS | bash\nsentry auth login\nclaude mcp add sentry -- sentry mcp"
    }
   ],
   "prompts": [
@@ -704,12 +733,12 @@
   "officialUrl": "https://mcp.sentry.dev",
   "sourceUrl": "https://github.com/getsentry/sentry-mcp",
   "auth": {
-   "method": "OAuth (remote server)",
-   "scopes": "Not documented",
+   "method": "OAuth (remote server); the local stdio server (sentry mcp) uses your Sentry CLI login, or a User Auth Token via SENTRY_AUTH_TOKEN",
+   "scopes": "User Auth Token: org:read, project:read, project:write, team:read, team:write, event:write (OAuth scopes are granted in the consent flow)",
    "revokeUrl": "https://docs.sentry.io/product/partnership-platform/oauth-integration/",
    "revokeLabel": "Sentry → Settings → Account → Authorized Applications"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "supabase",
@@ -745,7 +774,7 @@
    "method": "OAuth (remote server); personal access token for CI or clients that cannot use browser OAuth",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16",
+  "lastVerified": "2026-12-14",
   "releaseTagPrefix": "mcp-server-supabase-"
  },
  {
@@ -755,7 +784,7 @@
   "category": "data",
   "official": true,
   "summary": "Manage Neon serverless Postgres projects, branches and SQL in natural language.",
-  "description": "Neon's MCP server lets agents create projects and branches, run SQL and transactions, inspect schemas, and analyze slow queries. A hosted remote server is available.",
+  "description": "Neon's MCP server lets agents create projects and branches, run SQL and transactions, inspect schemas, and analyze slow queries. A hosted remote server is available. URL parameters narrow a connection: readonly=true, projectId, roleName and repeated category filters (projects, branches, endpoints, querying, schema). The remote server also accepts a Neon API key as an Authorization: Bearer header, and npx neon@latest init configures it for Cursor, VS Code and Claude Code.",
   "tools": [
    "run_sql",
    "run_sql_transaction",
@@ -779,10 +808,10 @@
   "officialUrl": "https://github.com/neondatabase/mcp-server-neon",
   "sourceUrl": "https://github.com/neondatabase/mcp-server-neon",
   "auth": {
-   "method": "OAuth (remote) or Neon API key",
-   "scopes": "read, write"
+   "method": "OAuth (remote) or Neon API key (Authorization: Bearer)",
+   "scopes": "OAuth scopes read and write (read-only mode via read scope or readonly=true)"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "postgres",
@@ -854,7 +883,7 @@
   "category": "data",
   "official": false,
   "summary": "Universal database MCP server for Postgres, MySQL, SQL Server, SQLite and more.",
-  "description": "DBHub by Bytebase is an open-source MCP server that connects to multiple databases using a DSN, exposing SQL execution and schema search.",
+  "description": "DBHub by Bytebase is an open-source MCP server that connects to multiple databases using a DSN, exposing SQL execution and schema search. It is a maintained replacement for the archived reference Postgres server. With --dsn alone execute_sql can write; to stay read-only, point --config at a dbhub.toml that sets readonly = true. Custom parameterized SQL tools can also be defined in dbhub.toml.",
   "tools": [
    "execute_sql",
    "search_objects"
@@ -863,6 +892,10 @@
    {
     "label": "Run with npx (HTTP)",
     "code": "npx @bytebase/dbhub@latest --transport http --port 8080 --dsn \"postgres://user:password@localhost:5432/dbname?sslmode=disable\""
+   },
+   {
+    "label": "Run with npx (stdio)",
+    "code": "{\n  \"mcpServers\": {\n    \"dbhub\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@bytebase/dbhub@latest\",\n        \"--dsn\",\n        \"postgresql://localhost/mydb\"\n      ]\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -875,7 +908,7 @@
    "method": "Database DSN",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "mongodb",
@@ -884,7 +917,7 @@
   "category": "data",
   "official": true,
   "summary": "MongoDB's official MCP server for databases and Atlas clusters.",
-  "description": "The MongoDB MCP server connects agents to MongoDB databases and MongoDB Atlas, supporting queries, aggregations, schema inspection and Atlas management. It supports a read-only mode.",
+  "description": "The MongoDB MCP server connects agents to MongoDB databases and MongoDB Atlas, supporting queries, aggregations, schema inspection and Atlas management. It supports a read-only mode. Node.js 22.13+ is required (Node 20 support is deprecated). Besides stdio it can serve HTTP (--transport http, or MDB_MCP_TRANSPORT with MDB_MCP_HTTP_HOST / MDB_MCP_HTTP_PORT). MongoDB also runs an Atlas-managed remote MCP server that uses OAuth (static API keys over HTTP are not accepted; use the mongodb-atlas-mcp-remote stdio package with MDB_MCP_API_CLIENT_ID / MDB_MCP_API_CLIENT_SECRET instead), and official Claude plugins for Atlas-managed and self-managed setups.",
   "tools": [
    "find / aggregate / count",
    "list-databases / list-collections",
@@ -904,10 +937,10 @@
   "officialUrl": "https://github.com/mongodb-js/mongodb-mcp-server",
   "sourceUrl": "https://github.com/mongodb-js/mongodb-mcp-server",
   "auth": {
-   "method": "Connection string or Atlas service account",
+   "method": "Connection string, Atlas service account (MDB_MCP_API_CLIENT_ID / MDB_MCP_API_CLIENT_SECRET), or OAuth for the Atlas-managed remote server",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-30"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "redis",
@@ -916,7 +949,7 @@
   "category": "data",
   "official": true,
   "summary": "Redis's official MCP server for managing and searching data in Redis.",
-  "description": "The official Redis MCP server provides a natural-language interface for agents to store, retrieve and search data across Redis data structures, including vector search.",
+  "description": "The official Redis MCP server provides a natural-language interface for agents to store, retrieve and search data across Redis data structures, including vector search. It also covers pub/sub, a Redis docs search tool and server info. It runs over stdio by default or as a Streamable HTTP server (--transport streamable-http, default http://127.0.0.1:8000/mcp); off loopback it refuses to start without MCP_HTTP_AUTH_TOKEN, and the token travels over plain HTTP, so put a TLS proxy in front on untrusted networks. MCP_REDIS_ALLOWED_TOOLS limits the exposed tools.",
   "tools": [
    "String, hash, list, set, sorted set and stream operations",
    "JSON documents",
@@ -924,8 +957,12 @@
   ],
   "setup": [
    {
-    "label": "Source",
-    "code": "# Install with uvx from the GitHub repo; see README for full options:\n# https://github.com/redis/mcp-redis"
+    "label": "Run with uvx (PyPI)",
+    "code": "{\n  \"mcpServers\": {\n    \"redis\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"--from\",\n        \"redis-mcp-server@latest\",\n        \"redis-mcp-server\",\n        \"--url\",\n        \"redis://localhost:6379/0\"\n      ]\n    }\n  }\n}"
+   },
+   {
+    "label": "Streamable HTTP",
+    "code": "uvx --from redis-mcp-server@latest redis-mcp-server \\\n  --url redis://localhost:6379/0 \\\n  --transport streamable-http\n# listens on http://127.0.0.1:8000/mcp (--http-host/--http-port or MCP_HTTP_HOST/MCP_HTTP_PORT)\n# on a non-loopback address set MCP_HTTP_AUTH_TOKEN; clients send Authorization: Bearer <token>"
    }
   ],
   "prompts": [
@@ -935,10 +972,10 @@
   "officialUrl": "https://github.com/redis/mcp-redis",
   "sourceUrl": "https://github.com/redis/mcp-redis",
   "auth": {
-   "method": "Redis URL / credentials",
+   "method": "Redis URL / credentials (ACL users supported; EntraID for Azure Managed Redis). Streamable HTTP on a non-loopback address requires MCP_HTTP_AUTH_TOKEN as a shared bearer token.",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-10-15"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "clickhouse",
@@ -947,7 +984,7 @@
   "category": "data",
   "official": true,
   "summary": "Run SQL against ClickHouse clusters (and chDB) from your agent.",
-  "description": "The official ClickHouse MCP server exposes tools for listing databases and tables and running queries against ClickHouse, plus optional chDB embedded queries.",
+  "description": "The official ClickHouse MCP server exposes tools for listing databases and tables and running queries against ClickHouse, plus optional chDB embedded queries. Queries are read-only by default (readonly=1); CLICKHOUSE_ALLOW_WRITE_ACCESS=true enables writes, and destructive statements need a further opt-in. HTTP/SSE transports require auth by default: CLICKHOUSE_MCP_AUTH_TOKEN, an OAuth/OIDC provider via FASTMCP_SERVER_AUTH, or CLICKHOUSE_MCP_AUTH_DISABLED=true for local development only.",
   "tools": [
    "run_query",
    "list_databases",
@@ -956,8 +993,8 @@
   ],
   "setup": [
    {
-    "label": "Run with uvx",
-    "code": "{\n  \"mcpServers\": {\n    \"mcp-clickhouse\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-clickhouse\"],\n      \"env\": { \"CLICKHOUSE_HOST\": \"<host>\", \"CLICKHOUSE_USER\": \"<user>\", \"CLICKHOUSE_PASSWORD\": \"<password>\" }\n    }\n  }\n}"
+    "label": "Run with uv",
+    "code": "{\n  \"mcpServers\": {\n    \"mcp-clickhouse\": {\n      \"command\": \"uv\",\n      \"args\": [\n        \"run\",\n        \"--with\",\n        \"mcp-clickhouse\",\n        \"--python\",\n        \"3.12\",\n        \"mcp-clickhouse\"\n      ],\n      \"env\": {\n        \"CLICKHOUSE_HOST\": \"<host>\",\n        \"CLICKHOUSE_USER\": \"<user>\",\n        \"CLICKHOUSE_PASSWORD\": \"<password>\",\n        \"CLICKHOUSE_SECURE\": \"true\"\n      }\n    }\n  }\n}"
    }
   ],
   "prompts": [
@@ -967,10 +1004,10 @@
   "officialUrl": "https://github.com/ClickHouse/mcp-clickhouse",
   "sourceUrl": "https://github.com/ClickHouse/mcp-clickhouse",
   "auth": {
-   "method": "ClickHouse user + password",
+   "method": "ClickHouse user + password; HTTP/SSE transports also need a bearer token (CLICKHOUSE_MCP_AUTH_TOKEN) or FastMCP OAuth/OIDC",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-10-15"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "elasticsearch",
@@ -979,7 +1016,7 @@
   "category": "data",
   "official": true,
   "summary": "Query Elasticsearch indices and mappings from your agent.",
-  "description": "Elastic's MCP server connects agents to an Elasticsearch cluster to list indices, read mappings and run searches. Configure with ES_URL plus ES_API_KEY (or basic auth).",
+  "description": "Elastic's MCP server connects agents to an Elasticsearch cluster to list indices, read mappings and run searches. Configure with ES_URL plus ES_API_KEY (or basic auth). Elastic has deprecated this server (critical security fixes only); it is superseded by the Elastic Agent Builder MCP endpoint in Elastic 9.2.0+ and Elasticsearch Serverless. The container also serves streamable HTTP (run with http instead of stdio; endpoint http://<host>:8080/mcp); SSE is deprecated.",
   "tools": [
    "list_indices",
    "get_mappings",
@@ -1003,7 +1040,7 @@
    "method": "Elasticsearch API key or basic auth",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-10-15"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "qdrant",
@@ -1033,7 +1070,7 @@
    "method": "Qdrant URL or QDRANT_LOCAL_PATH (+ QDRANT_API_KEY if the server requires one)",
    "scopes": "Optional. Qdrant supports read-only and collection-scoped API keys; QDRANT_READ_ONLY=true disables qdrant-store. SSE and streamable-http transports do not authenticate MCP clients."
   },
-  "lastVerified": "2026-11-30"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "pinecone",
@@ -1075,7 +1112,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Browser automation for agents using Playwright accessibility snapshots.",
-  "description": "Microsoft's Playwright MCP server lets LLMs drive a browser through structured accessibility snapshots rather than screenshots, for fast, deterministic web automation and testing.",
+  "description": "Microsoft's Playwright MCP server lets LLMs drive a browser through structured accessibility snapshots rather than screenshots, for fast, deterministic web automation and testing. Passing --port runs it as an HTTP server (http://localhost:8931/mcp) for headed browsers on another display or in Docker; --allowed-hosts limits which hosts it serves.",
   "tools": [
    "browser_navigate",
    "browser_snapshot",
@@ -1094,6 +1131,10 @@
    {
     "label": "Claude Code",
     "code": "claude mcp add playwright npx @playwright/mcp@latest"
+   },
+   {
+    "label": "Streamable HTTP",
+    "code": "npx @playwright/mcp@latest --port 8931\n# client config: {\"mcpServers\": {\"playwright\": {\"url\": \"http://localhost:8931/mcp\"}}}\n# --host / PLAYWRIGHT_MCP_HOST (default localhost), --port / PLAYWRIGHT_MCP_PORT"
    }
   ],
   "prompts": [
@@ -1106,7 +1147,7 @@
    "method": "None (local browser)",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "chrome-devtools",
@@ -1142,7 +1183,7 @@
    "method": "None (local browser)",
    "scopes": "—"
   },
-  "lastVerified": "2026-11-30"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "puppeteer",
@@ -1218,14 +1259,17 @@
   "category": "data",
   "official": true,
   "summary": "Web, news, image, video and local search through the Brave Search API.",
-  "description": "Brave's official MCP server, which replaces the archived reference Brave server. It exposes several Brave Search API endpoints and requires a BRAVE_API_KEY.",
+  "description": "Brave's official MCP server, which replaces the archived reference Brave server. It exposes several Brave Search API endpoints and requires a BRAVE_API_KEY. New tools include brave_answers (AI-grounded answers; replaces the deprecated brave_summarizer), brave_llm_context and brave_place_search. It defaults to stdio; set BRAVE_MCP_TRANSPORT=http or --transport http to serve HTTP (BRAVE_MCP_HOST / BRAVE_MCP_PORT).",
   "tools": [
    "brave_web_search",
    "brave_local_search",
+   "brave_place_search",
    "brave_news_search",
    "brave_image_search",
    "brave_video_search",
-   "brave_summarizer"
+   "brave_answers",
+   "brave_llm_context",
+   "brave_summarizer (deprecated)"
   ],
   "setup": [
    {
@@ -1243,7 +1287,7 @@
    "method": "Brave Search API key",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-10-15"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "firecrawl",
@@ -1252,7 +1296,7 @@
   "category": "data",
   "official": true,
   "summary": "Scrape, crawl, map and search the web with clean LLM-ready output.",
-  "description": "Firecrawl's official MCP server gives agents web scraping, crawling, site mapping, search, document parsing, browser interaction, page monitors and agent research jobs. The hosted endpoint is https://mcp.firecrawl.dev/v2/mcp; a keyless free tier covers scrape, search and parse only (rate-limited). OAuth (https://mcp.firecrawl.dev/v2/mcp-oauth) or a Firecrawl API key unlocks the full tool set and higher limits. You can also run it locally with npx.",
+  "description": "Firecrawl's official MCP server gives agents web scraping, crawling, site mapping, search, document parsing, browser interaction, page monitors and agent research jobs. The hosted endpoint is https://mcp.firecrawl.dev/v2/mcp; a keyless free tier covers scrape, search and parse only (rate-limited). OAuth (https://mcp.firecrawl.dev/v2/mcp-oauth) or a Firecrawl API key unlocks the full tool set and higher limits. You can also run it locally with npx. A fixed search-only endpoint, https://mcp.firecrawl.dev/v2/mcp-search, is what Claude's connector directory uses. Locally, HTTP_STREAMABLE_SERVER=true serves http://localhost:3000/mcp, and FIRECRAWL_API_URL points at a self-hosted Firecrawl.",
   "tools": [
    "firecrawl_scrape / firecrawl_parse",
    "firecrawl_map / firecrawl_crawl / firecrawl_check_crawl_status",
@@ -1272,7 +1316,11 @@
    },
    {
     "label": "Local via npx (API key)",
-    "code": "env FIRECRAWL_API_KEY=fc-YOUR_API_KEY npx -y firecrawl-mcp"
+    "code": "env FIRECRAWL_API_KEY=fc-YOUR_API_KEY npx -y firecrawl-mcp@latest"
+   },
+   {
+    "label": "Claude connector (search-only endpoint)",
+    "code": "claude mcp add --web firecrawl https://mcp.firecrawl.dev/v2/mcp-search\n# requires a paid claude.ai plan; then /reload-plugins in Claude Code"
    }
   ],
   "prompts": [
@@ -1285,7 +1333,7 @@
    "method": "None on the hosted keyless free tier (scrape, search and parse only, rate-limited); OAuth or Firecrawl API key (Authorization: Bearer / FIRECRAWL_API_KEY) for the full tool set",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "exa",
@@ -1456,7 +1504,7 @@
    "method": "OAuth via ctx7 setup, or API key as a Bearer header (recommended for higher rate limits)",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "cloudflare",
@@ -1533,7 +1581,7 @@
    "method": "Heroku CLI session (heroku mcp:start) or Heroku API key (HEROKU_API_KEY)",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "terraform",
@@ -1542,7 +1590,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Terraform Registry lookups for providers and modules, plus HCP Terraform workflows.",
-  "description": "HashiCorp's Terraform MCP server gives agents accurate provider and module documentation from the Terraform Registry so they generate correct infrastructure code. You can run it locally with Docker, or connect to the hosted remote server at https://mcp.terraform.io/mcp with a TFE_TOKEN.",
+  "description": "HashiCorp's Terraform MCP server gives agents accurate provider and module documentation from the Terraform Registry so they generate correct infrastructure code. You can run it locally with Docker, or connect to the hosted remote server at https://mcp.terraform.io/mcp with a TFE_TOKEN. The local server can also run Streamable HTTP (TRANSPORT_MODE=streamable-http, with TRANSPORT_HOST / TRANSPORT_PORT; default port 8080, endpoint /mcp).",
   "tools": [
    "Search providers and provider docs",
    "Search modules and module details",
@@ -1568,7 +1616,7 @@
    "method": "None for public Registry on the local server; TFE_TOKEN (env or Authorization: Bearer) for HCP Terraform / Enterprise and the hosted remote server",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-30"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "kubernetes",
@@ -1603,7 +1651,7 @@
    "method": "Your kubeconfig credentials",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "grafana",
@@ -1612,7 +1660,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Search dashboards, query datasources and manage incidents and alerts in Grafana.",
-  "description": "Grafana's official MCP server gives agents access to dashboards, datasources (Prometheus, Loki and more), alerting, incidents and OnCall. Works with self-hosted Grafana and Grafana Cloud.",
+  "description": "Grafana's official MCP server gives agents access to dashboards, datasources (Prometheus, Loki and more), alerting, incidents and OnCall. Works with self-hosted Grafana and Grafana Cloud. Transports are stdio (default for uvx and the binary), SSE (/sse, still the Docker image default) and streamable-http (/mcp); use -t stdio or -t streamable-http to override the Docker default. Optional Loki and Prometheus query guardrails cap scan size and time range.",
   "tools": [
    "get_dashboard_by_uid",
    "get_dashboard_summary",
@@ -1624,6 +1672,10 @@
    {
     "label": "Run with uvx",
     "code": "{\n  \"mcpServers\": {\n    \"grafana\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-grafana\"],\n      \"env\": {\n        \"GRAFANA_URL\": \"http://localhost:3000\",\n        \"GRAFANA_SERVICE_ACCOUNT_TOKEN\": \"<your service account token>\"\n      }\n    }\n  }\n}"
+   },
+   {
+    "label": "Docker (Streamable HTTP)",
+    "code": "docker run --rm -p 8000:8000 -e GRAFANA_URL=http://localhost:3000 -e GRAFANA_SERVICE_ACCOUNT_TOKEN=<your service account token> -e MCP_GRAFANA_SERVER_TOKEN=<caller auth token> grafana/mcp-grafana -t streamable-http\n# client config: {\"mcpServers\": {\"grafana\": {\"type\": \"http\", \"url\": \"http://localhost:8000/mcp\"}}}"
    }
   ],
   "prompts": [
@@ -1636,7 +1688,7 @@
    "method": "Grafana service account token (GRAFANA_SERVICE_ACCOUNT_TOKEN, or GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE). HTTP deployments can require a separate caller token (MCP_GRAFANA_SERVER_TOKEN) or run in per-user mode without a shared service account. GRAFANA_API_KEY is deprecated.",
    "scopes": "Per-tool Grafana RBAC permissions are listed in the README (e.g. ask_assistant needs grafana-assistant-app.chats:access and plugins.app:access)"
   },
-  "lastVerified": "2026-11-30"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "aws",
@@ -1645,12 +1697,12 @@
   "category": "dev-tools",
   "official": true,
   "summary": "A suite of AWS MCP servers: AWS API, docs/knowledge, IaC, IAM and many service-specific servers.",
-  "description": "AWS Labs publishes a large collection of open-source MCP servers that bring AWS best practices and services into agent workflows, plus a remote AWS Knowledge server.",
+  "description": "AWS Labs publishes a large collection of open-source MCP servers that bring AWS best practices and services into agent workflows, plus a remote AWS Knowledge server. AWS now also hosts a managed remote AWS MCP Server (in preview), and several older servers, including the IAM, Kendra Index, Q Business and Q Index servers, are deprecated in favour of it.",
   "tools": [
    "AWS API server (call AWS CLI-style APIs)",
-   "AWS Knowledge (docs) server",
+   "AWS Knowledge (docs) server (remote)",
+   "AWS MCP Server (managed remote, preview)",
    "IaC server",
-   "IAM server",
    "Many service-specific servers"
   ],
   "setup": [
@@ -1673,7 +1725,7 @@
    "method": "Your AWS credentials",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "azure",
@@ -1682,7 +1734,7 @@
   "category": "dev-tools",
   "official": true,
   "summary": "Microsoft's MCP server for Azure services such as Storage, Cosmos DB, Monitor and more.",
-  "description": "Microsoft's Azure MCP Server lets agents work with Azure resources using your Azure credentials (for example Azure CLI via az login). The usual local install is `npx -y @azure/mcp@latest server start`, or the Azure plugin for Claude Code. Official docs live at Microsoft Learn; source is in the microsoft/mcp monorepo under servers/Azure.Mcp.Server.",
+  "description": "Microsoft's Azure MCP Server lets agents work with Azure resources using your Azure credentials (for example Azure CLI via az login). The usual local install is `npx -y @azure/mcp@latest server start`, or the Azure plugin for Claude Code. Official docs live at Microsoft Learn; source is in the microsoft/mcp monorepo under servers/Azure.Mcp.Server. Azure MCP Server 2.0 is generally available. If your organization blocks GitHub downloads, set AZURE_MCP_DOWNLOAD_BASE_URL to an approved HTTPS mirror of the release ZIPs; AZURE_MCP_COLLECT_TELEMETRY=false turns off telemetry.",
   "tools": [
    "Azure Storage",
    "Cosmos DB",
@@ -1709,7 +1761,7 @@
    "method": "Your Azure credentials (e.g. Azure CLI via az login)",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16",
+  "lastVerified": "2026-12-14",
   "releaseTagPrefix": "Azure.Mcp.Server-"
  },
  {
@@ -1778,7 +1830,7 @@
   "category": "communication",
   "official": true,
   "summary": "Send and manage email through Resend from your agent.",
-  "description": "Resend's MCP server lets agents send emails and work with the Resend API. Use the hosted server or run it locally with a Resend API key.",
+  "description": "Resend's MCP server lets agents send emails and work with the Resend API. Use the hosted server or run it locally with a Resend API key. The hosted server runs the same open-source code published on npm as resend-mcp; locally, npx -y resend-mcp --http --port 3000 serves Streamable HTTP at http://127.0.0.1:3000/mcp (MCP_PORT also sets the port).",
   "tools": [
    "Send email",
    "Manage contacts, audiences and broadcasts (per README)"
@@ -1805,13 +1857,13 @@
    "Email the team a summary of today's deploys.",
    "Draft and send a welcome email to new@example.com."
   ],
-  "officialUrl": "https://github.com/resend/mcp-send-email",
-  "sourceUrl": "https://github.com/resend/mcp-send-email",
+  "officialUrl": "https://github.com/resend/resend-mcp",
+  "sourceUrl": "https://github.com/resend/resend-mcp",
   "auth": {
    "method": "OAuth (remote) or Resend API key (Bearer header / RESEND_API_KEY)",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "elevenlabs",
@@ -1859,8 +1911,8 @@
   ],
   "setup": [
    {
-    "label": "Setup",
-    "code": "# Create your server URL at https://mcp.zapier.com and add it to your client"
+    "label": "Remote server",
+    "code": "{\n  \"mcpServers\": {\n    \"zapier\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.zapier.com/api/v1/connect\"\n    }\n  }\n}\n# sign in and choose actions at https://mcp.zapier.com"
    }
   ],
   "prompts": [
@@ -1870,10 +1922,10 @@
   "officialUrl": "https://zapier.com/mcp",
   "sourceUrl": "https://github.com/zapier/zapier-mcp",
   "auth": {
-   "method": "Personal Zapier MCP server URL",
+   "method": "Zapier account sign-in for the hosted server (https://mcp.zapier.com/api/v1/connect)",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-10-15"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "apify",
@@ -1882,7 +1934,7 @@
   "category": "data",
   "official": true,
   "summary": "Use thousands of Apify Actors (scrapers and automations) from your agent.",
-  "description": "Apify's MCP server lets agents discover and run Apify Actors to scrape websites, extract data and automate the web. A hosted endpoint is available at mcp.apify.com.",
+  "description": "Apify's MCP server lets agents discover and run Apify Actors to scrape websites, extract data and automate the web. A hosted endpoint is available at mcp.apify.com. The configurator at mcp.apify.com generates per-client setup and can limit loaded tools with ?tools=. Clients without OAuth can send an Apify API token as a Bearer header.",
   "tools": [
    "search-actors",
    "fetch-actor-details",
@@ -1895,6 +1947,10 @@
    {
     "label": "Remote server",
     "code": "{\n  \"mcpServers\": {\n    \"apify\": {\n      \"url\": \"https://mcp.apify.com\"\n    }\n  }\n}"
+   },
+   {
+    "label": "Claude Code",
+    "code": "claude mcp add apify \"https://mcp.apify.com\" -t http"
    }
   ],
   "prompts": [
@@ -1904,10 +1960,10 @@
   "officialUrl": "https://mcp.apify.com",
   "sourceUrl": "https://github.com/apify/apify-mcp-server",
   "auth": {
-   "method": "OAuth or Apify API token",
+   "method": "OAuth, or an Apify API token as Authorization: Bearer <APIFY_TOKEN>",
    "scopes": "Not documented"
   },
-  "lastVerified": "2026-11-16"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "box",
@@ -2134,7 +2190,7 @@
   "category": "data",
   "official": true,
   "summary": "Hosted Streamable HTTP MCP server for a live music venue booking directory and tour routing across the US, DC and British Columbia.",
-  "description": "No Stairs Please hosts a remote Streamable HTTP MCP server at https://nostairsplease.com/mcp. It lets agents search a live music venue booking directory and plan multi-stop tour routes. As of 2026-11-11 the directory covers 38,223 open small and mid-size venues across 10,286 towns in all 50 US states, DC and British Columbia, with booking contacts, room capacity, usual music nights and show history. Auth is OAuth 2.1 with PKCE. You can start with 4 free venue reveals without an account, or sign in during the connection flow to link a free account (10 reveals, one time) or an All Access pass ($25 for one month or $200 for one year, paid once, no automatic renewal). Tool results follow the linked account's access level, remaining reveals and saved Favorites. Disconnect connected apps under Account → Connected apps.",
+  "description": "No Stairs Please hosts a remote Streamable HTTP MCP server at https://nostairsplease.com/mcp. It lets agents search a live music venue booking directory and plan multi-stop tour routes. As of 2026-12-14 the directory lists 48,091 researched small and mid-size venues across all 50 US states, DC and British Columbia, with booking contacts, room capacity, usual music nights and show history. Auth is OAuth 2.1 with PKCE. You can start with 4 free venue reveals without an account, or sign in during the connection flow to link a free account (10 reveals, one time) or an All Access pass ($25 a month or $200 a year, cancel anytime). Tool results follow the linked account's access level, remaining reveals and saved Favorites. Disconnect connected apps under Account → Connected apps. Claude (web, desktop and Claude Code) uses https://nostairsplease.com/mcp/connect; ChatGPT, the Gemini app and Gemini CLI use https://nostairsplease.com/mcp.",
   "tools": [
    "search_venues (read-only)",
    "get_venue (read-only)",
@@ -2152,7 +2208,11 @@
    },
    {
     "label": "Claude Code",
-    "code": "claude mcp add --transport http nostairsplease https://nostairsplease.com/mcp"
+    "code": "claude mcp add --transport http nostairsplease https://nostairsplease.com/mcp/connect\n# then run /mcp in Claude Code to sign in"
+   },
+   {
+    "label": "Gemini CLI",
+    "code": "gemini mcp add --transport http nostairsplease https://nostairsplease.com/mcp\n# then run /mcp auth nostairsplease to sign in"
    }
   ],
   "prompts": [
@@ -2168,7 +2228,7 @@
    "revokeUrl": "https://nostairsplease.com/account",
    "revokeLabel": "Account → Connected apps"
   },
-  "lastVerified": "2026-11-15"
+  "lastVerified": "2026-12-14"
  },
  {
   "slug": "sitelemetry",
